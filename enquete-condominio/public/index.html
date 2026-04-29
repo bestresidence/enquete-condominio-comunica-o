@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enquete – Central de Telefonia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --teal: #0D9B72;
+    --teal-light: #E6F7F2;
+    --teal-dark: #0A7A59;
+    --coral: #E8572A;
+    --blue: #2563EB;
+    --blue-light: #EFF6FF;
+    --bg: #F4F3EF;
+    --surface: #FFFFFF;
+    --border: rgba(0,0,0,0.08);
+    --border-strong: rgba(0,0,0,0.15);
+    --text: #1A1A1A;
+    --text-muted: #6B6B6B;
+    --text-faint: #9B9B9B;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.06);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.10);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── NAV ── */
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--text);
+  }
+  .nav-logo-dot {
+    width: 28px;
+    height: 28px;
+    background: var(--teal);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .nav-logo-dot svg { width: 16px; height: 16px; }
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 3px;
+  }
+  .nav-tab {
+    padding: 6px 14px;
+    border: none;
+    background: none;
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .nav-tab.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.10);
+  }
+
+  /* ── LAYOUT ── */
+  .page { display: none; }
+  .page.active { display: block; }
+  .container { max-width: 620px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #0D9B72 0%, #0A7A59 100%);
+    border-radius: var(--radius);
+    padding: 2rem;
+    color: white;
+    margin-bottom: 1.25rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 160px; height: 160px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 50%;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -20px; left: 60px;
+    width: 80px; height: 80px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 50%;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    margin-bottom: 0.875rem;
+  }
+  .hero-badge-dot { width: 6px; height: 6px; background: #7EEECB; border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(19px, 4vw, 23px);
+    font-weight: 400;
+    line-height: 1.35;
+    margin-bottom: 0.5rem;
+  }
+  .hero-sub { font-size: 13px; opacity: 0.8; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 1.25rem;
+  }
+
+  /* ── EXPLAINER ── */
+  .explainer-text {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+  }
+  .option-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 420px) { .option-cards { grid-template-columns: 1fr; } }
+  .option-info {
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+  }
+  .option-info-num {
+    display: inline-block;
+    background: var(--teal);
+    color: white;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-bottom: 6px;
+  }
+  .option-info strong { display: block; font-size: 13px; margin-bottom: 3px; }
+  .option-info p { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+  /* ── FORM FIELDS ── */
+  .field { margin-bottom: 1.25rem; }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .field input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    background: var(--surface);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .field input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(13,155,114,0.12); }
+  .field input.err { border-color: #E24B4A; box-shadow: 0 0 0 3px rgba(226,74,74,0.1); }
+
+  /* ── RADIO OPTIONS ── */
+  .question-label { font-size: 15px; font-weight: 500; margin-bottom: 0.875rem; line-height: 1.5; }
+  .radio-grid { display: grid; gap: 8px; }
+  .radio-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+    background: var(--surface);
+  }
+  .radio-item:hover { border-color: var(--teal); background: var(--teal-light); }
+  .radio-item.selected { border-color: var(--teal); background: var(--teal-light); }
+  .radio-circle {
+    width: 18px; height: 18px;
+    border: 2px solid var(--border-strong);
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .radio-item.selected .radio-circle { border-color: var(--teal); background: var(--teal); }
+  .radio-item.selected .radio-circle::after { content:''; display:block; width:6px;height:6px;background:white;border-radius:50%; }
+  .radio-text { font-size: 14px; font-weight: 500; line-height: 1.4; }
+  .radio-sub-text { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* ── BUTTON ── */
+  .btn-primary {
+    width: 100%;
+    padding: 15px;
+    background: var(--teal);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    letter-spacing: 0.01em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-primary:hover { background: var(--teal-dark); }
+  .btn-primary:active { transform: scale(0.99); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-secondary {
+    padding: 8px 14px;
+    border: 1.5px solid var(--border-strong);
+    background: var(--surface);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-secondary:hover { background: var(--bg); }
+  .btn-danger { color: #B91C1C; border-color: #FCA5A5; }
+  .btn-danger:hover { background: #FEF2F2; }
+
+  /* ── ERROR ── */
+  .error-banner {
+    background: #FEF2F2;
+    border: 1px solid #FCA5A5;
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 13px;
+    color: #B91C1C;
+    margin-bottom: 1rem;
+    display: none;
+  }
+
+  /* ── SUCCESS / DUPLICATE ── */
+  .result-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 2.5rem 2rem;
+    text-align: center;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .result-icon {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.25rem;
+  }
+  .result-icon.ok { background: var(--teal-light); }
+  .result-icon.warn { background: #FEF3C7; }
+  .result-icon svg { width: 30px; height: 30px; }
+  .result-title { font-family: 'DM Serif Display', serif; font-size: 22px; margin-bottom: 0.5rem; }
+  .result-msg { font-size: 14px; color: var(--text-muted); line-height: 1.7; }
+
+  /* ── ADMIN LOGIN ── */
+  .admin-login {
+    max-width: 360px;
+    margin: 3rem auto 0;
+    text-align: center;
+  }
+  .admin-login h2 { font-family: 'DM Serif Display', serif; font-size: 24px; margin-bottom: 0.5rem; }
+  .admin-login p { font-size: 14px; color: var(--text-muted); margin-bottom: 2rem; }
+  .admin-login input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    outline: none;
+    margin-bottom: 10px;
+    transition: border-color 0.15s;
+    text-align: center;
+    letter-spacing: 0.1em;
+  }
+  .admin-login input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(13,155,114,0.12); }
+
+  /* ── ADMIN DASHBOARD ── */
+  .admin-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .admin-header-left h2 { font-family: 'DM Serif Display', serif; font-size: 22px; }
+  .admin-header-left p { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.25rem; }
+  @media(max-width:420px) { .stats-row { grid-template-columns: 1fr 1fr; } }
+  .stat-tile {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1rem;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .stat-tile .num { font-family: 'DM Serif Display', serif; font-size: 36px; color: var(--text); line-height: 1; margin-bottom: 6px; }
+  .stat-tile .lbl { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+  .stat-tile.accent { background: var(--teal); border-color: var(--teal); }
+  .stat-tile.accent .num, .stat-tile.accent .lbl { color: white; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+    margin-bottom: 0.75rem;
+  }
+
+  .bar-list { display: grid; gap: 10px; }
+  .bar-item {}
+  .bar-meta { display: flex; justify-content: space-between; margin-bottom: 5px; }
+  .bar-name { font-size: 13px; font-weight: 500; }
+  .bar-count { font-size: 12px; color: var(--text-muted); }
+  .bar-track { height: 7px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 0.6s cubic-bezier(.22,.68,0,1.2); }
+
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--bg); }
+
+  .pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+  .pill-ip { background: #E6F7F2; color: #0A7A59; }
+  .pill-int { background: #EFF6FF; color: #1D4ED8; }
+
+  .btn-icon {
+    width: 28px; height: 28px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: none;
+    border-radius: 6px;
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-icon:hover { background: #FEF2F2; color: #B91C1C; }
+
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .empty-state {
+    text-align: center;
+    padding: 2.5rem;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+  .divider { height: 1px; background: var(--border); margin: 1.25rem 0; }
+
+  @media(max-width:500px) {
+    .container { padding: 1.25rem 0.75rem 3rem; }
+    .hero { padding: 1.5rem; }
+    .card { padding: 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <div class="nav-logo-dot">
+      <svg viewBox="0 0 16 16" fill="none" stroke="white" stroke-width="2" stroke-linecap="round">
+        <rect x="2" y="2" width="5" height="5" rx="1"/>
+        <rect x="9" y="2" width="5" height="5" rx="1"/>
+        <rect x="2" y="9" width="5" height="5" rx="1"/>
+        <rect x="9" y="9" width="5" height="5" rx="1"/>
+      </svg>
+    </div>
+    Condomínio
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('poll')">Enquete</button>
+    <button class="nav-tab" onclick="showPage('admin')">Admin</button>
+  </div>
+</nav>
+
+<!-- ════════════════════ PÁGINA: ENQUETE ════════════════════ -->
+<div id="page-poll" class="page active">
+  <div class="container">
+
+    <div class="hero">
+      <div class="hero-badge"><div class="hero-badge-dot"></div> Enquete aberta</div>
+      <h1>Substituição da Central de Telefonia do Condomínio</h1>
+      <p class="hero-sub">Sua opinião define a decisão</p>
+    </div>
+
+    <!-- Apresentação das opções -->
+    <div class="card" id="section-explainer">
+      <div class="card-title">Contexto</div>
+      <p class="explainer-text">O condomínio irá substituir a central de telefonia atual, que é antiga e vem apresentando falhas. Atualmente, os apartamentos possuem telefone com possibilidade de chamadas externas, porém esse recurso tem sido pouco utilizado. Estamos avaliando duas opções:</p>
+      <div class="option-cards">
+        <div class="option-info">
+          <span class="option-info-num">Opção 1</span>
+          <strong>Sistema IP</strong>
+          <p>A portaria liga diretamente para o celular do morador, de qualquer lugar.</p>
+        </div>
+        <div class="option-info">
+          <span class="option-info-num" style="background:#2563EB;">Opção 2</span>
+          <strong>Interfonia tradicional</strong>
+          <p>Interfone interno entre apartamentos e portaria, sem chamadas externas.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORMULÁRIO -->
+    <div id="form-area">
+      <div class="card">
+        <div class="card-title">Identificação</div>
+        <div class="field">
+          <label for="nome">Nome do morador</label>
+          <input type="text" id="nome" placeholder="Seu nome completo" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="apto">Número do apartamento</label>
+          <input type="text" id="apto" placeholder="Ex: 101, 302A...">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Pergunta 1 de 2</div>
+        <div class="question-label">Qual sistema você prefere?</div>
+        <div class="radio-grid">
+          <div class="radio-item" onclick="pick('opcao','ip',this)">
+            <div class="radio-circle"></div>
+            <div>
+              <div class="radio-text">Sistema IP</div>
+              <div class="radio-sub-text">Portaria liga diretamente no seu celular</div>
+            </div>
+          </div>
+          <div class="radio-item" onclick="pick('opcao','interfone',this)">
+            <div class="radio-circle"></div>
+            <div>
+              <div class="radio-text">Interfone tradicional</div>
+              <div class="radio-sub-text">Comunicação interna entre apartamentos e portaria</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Pergunta 2 de 2</div>
+        <div class="question-label">Com que frequência você usa o telefone do apartamento para chamadas externas?</div>
+        <div class="radio-grid">
+          <div class="radio-item" onclick="pick('freq','nunca',this)">
+            <div class="radio-circle"></div>
+            <div class="radio-text">Nunca</div>
+          </div>
+          <div class="radio-item" onclick="pick('freq','raramente',this)">
+            <div class="radio-circle"></div>
+            <div class="radio-text">Raramente</div>
+          </div>
+          <div class="radio-item" onclick="pick('freq','as-vezes',this)">
+            <div class="radio-circle"></div>
+            <div class="radio-text">Às vezes</div>
+          </div>
+          <div class="radio-item" onclick="pick('freq','frequentemente',this)">
+            <div class="radio-circle"></div>
+            <div class="radio-text">Frequentemente</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="error-banner" id="err-banner"></div>
+      <button class="btn-primary" id="submit-btn" onclick="submitForm()">
+        <span id="btn-text">Enviar resposta</span>
+        <div class="spinner" id="btn-spinner"></div>
+      </button>
+    </div>
+
+    <!-- SUCESSO -->
+    <div id="area-success" style="display:none;">
+      <div class="result-card">
+        <div class="result-icon ok">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#0D9B72" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 6L9 17l-5-5"/>
+          </svg>
+        </div>
+        <h2 class="result-title">Obrigado!</h2>
+        <p class="result-msg">Agradecemos a sua participação.<br>Sua resposta foi registrada com sucesso.</p>
+      </div>
+    </div>
+
+    <!-- DUPLICADO -->
+    <div id="area-duplicate" style="display:none;">
+      <div class="result-card">
+        <div class="result-icon warn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+          </svg>
+        </div>
+        <h2 class="result-title">Já registrado</h2>
+        <p class="result-msg">Este apartamento já enviou uma resposta.<br>Apenas um voto por apartamento é permitido.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════════ PÁGINA: ADMIN ════════════════════ -->
+<div id="page-admin" class="page">
+  <div class="container">
+
+    <!-- LOGIN -->
+    <div id="admin-login">
+      <div class="admin-login">
+        <h2>Painel Administrativo</h2>
+        <p>Digite a senha para acessar os resultados.</p>
+        <input type="password" id="pass-input" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+        <div class="error-banner" id="pass-err" style="margin-bottom:10px;"></div>
+        <button class="btn-primary" onclick="doLogin()">Entrar</button>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="admin-dashboard" style="display:none;">
+
+      <div class="admin-header">
+        <div class="admin-header-left">
+          <h2>Resultados</h2>
+          <p id="dash-subtitle">Carregando dados…</p>
+        </div>
+        <div class="btn-group">
+          <button class="btn-secondary" onclick="loadAdmin()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+            Atualizar
+          </button>
+          <button class="btn-secondary" onclick="exportCSV()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            Exportar CSV
+          </button>
+          <button class="btn-secondary btn-danger" onclick="doLogout()">Sair</button>
+        </div>
+      </div>
+
+      <!-- Estatísticas -->
+      <div class="stats-row">
+        <div class="stat-tile accent">
+          <div class="num" id="st-total">0</div>
+          <div class="lbl">Total de respostas</div>
+        </div>
+        <div class="stat-tile">
+          <div class="num" id="st-ip" style="color:var(--teal)">0</div>
+          <div class="lbl">Preferem Sistema IP</div>
+        </div>
+        <div class="stat-tile">
+          <div class="num" id="st-int" style="color:var(--blue)">0</div>
+          <div class="lbl">Preferem Interfone</div>
+        </div>
+      </div>
+
+      <!-- Gráficos de barras -->
+      <div class="card">
+        <div class="section-label">Preferência de sistema</div>
+        <div class="bar-list" id="bars-opcao"></div>
+        <div class="divider"></div>
+        <div class="section-label">Frequência de uso do telefone</div>
+        <div class="bar-list" id="bars-freq"></div>
+      </div>
+
+      <!-- Tabela de respostas -->
+      <div class="card">
+        <div class="admin-header" style="margin-bottom:1rem;">
+          <div class="section-label" style="margin:0;">Respostas individuais</div>
+          <button class="btn-secondary btn-danger" onclick="clearAll()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6M9 6V4h6v2"/></svg>
+            Limpar tudo
+          </button>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Apto</th>
+                <th>Nome</th>
+                <th>Opção</th>
+                <th>Frequência</th>
+                <th>Data/Hora</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /admin-dashboard -->
+  </div>
+</div>
+
+<script>
+// ─── ESTADO ───────────────────────────────────────────────────
+let adminSenha = '';
+const picks = { opcao: null, freq: null };
+
+const OPCAO_LABEL = { ip: 'Sistema IP', interfone: 'Interfone' };
+const FREQ_LABEL  = { 'nunca': 'Nunca', 'raramente': 'Raramente', 'as-vezes': 'Às vezes', 'frequentemente': 'Frequentemente' };
+const FREQ_KEYS   = ['nunca','raramente','as-vezes','frequentemente'];
+const BAR_COLORS  = { ip: 'var(--teal)', interfone: 'var(--blue)', nunca: '#0D9B72', raramente: '#10B981', 'as-vezes': '#F59E0B', frequentemente: '#EF4444' };
+
+// ─── NAVEGAÇÃO ────────────────────────────────────────────────
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach((b,i) => {
+    b.classList.toggle('active', (p==='poll'&&i===0)||(p==='admin'&&i===1));
+  });
+  document.getElementById('page-'+p).classList.add('active');
+  if (p==='admin' && adminSenha) loadAdmin();
+}
+
+// ─── SELEÇÃO DE RADIO ─────────────────────────────────────────
+function pick(group, val, el) {
+  picks[group] = val;
+  el.closest('.radio-grid').querySelectorAll('.radio-item').forEach(r => r.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// ─── ENVIAR ENQUETE ───────────────────────────────────────────
+async function submitForm() {
+  const nome  = document.getElementById('nome').value.trim();
+  const apto  = document.getElementById('apto').value.trim();
+  const errEl = document.getElementById('err-banner');
+
+  document.getElementById('nome').classList.remove('err');
+  document.getElementById('apto').classList.remove('err');
+  errEl.style.display = 'none';
+
+  const missing = [];
+  if (!nome) { document.getElementById('nome').classList.add('err'); missing.push('nome'); }
+  if (!apto) { document.getElementById('apto').classList.add('err'); missing.push('apartamento'); }
+  if (!picks.opcao) missing.push('opção de sistema');
+  if (!picks.freq)  missing.push('frequência de uso');
+
+  if (missing.length) {
+    errEl.textContent = 'Por favor, preencha: ' + missing.join(', ') + '.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  setLoading(true);
+
+  try {
+    const res = await fetch('/api/resposta', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nome, apartamento: apto, opcao: picks.opcao, frequencia: picks.freq })
+    });
+    const data = await res.json();
+
+    if (res.status === 409) {
+      document.getElementById('form-area').style.display = 'none';
+      document.getElementById('area-duplicate').style.display = 'block';
+    } else if (res.ok) {
+      document.getElementById('form-area').style.display = 'none';
+      document.getElementById('area-success').style.display = 'block';
+    } else {
+      errEl.textContent = data.erro || 'Erro ao enviar. Tente novamente.';
+      errEl.style.display = 'block';
+    }
+  } catch(e) {
+    errEl.textContent = 'Erro de conexão. Verifique sua internet.';
+    errEl.style.display = 'block';
+  }
+
+  setLoading(false);
+}
+
+function setLoading(on) {
+  document.getElementById('submit-btn').disabled = on;
+  document.getElementById('btn-text').textContent = on ? 'Enviando…' : 'Enviar resposta';
+  document.getElementById('btn-spinner').style.display = on ? 'block' : 'none';
+}
+
+// ─── ADMIN LOGIN ──────────────────────────────────────────────
+async function doLogin() {
+  const pass = document.getElementById('pass-input').value;
+  const errEl = document.getElementById('pass-err');
+  errEl.style.display = 'none';
+
+  try {
+    const res = await fetch('/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ senha: pass })
+    });
+    if (res.ok) {
+      adminSenha = pass;
+      document.getElementById('admin-login').style.display    = 'none';
+      document.getElementById('admin-dashboard').style.display = 'block';
+      loadAdmin();
+    } else {
+      errEl.textContent = 'Senha incorreta.';
+      errEl.style.display = 'block';
+    }
+  } catch(e) {
+    errEl.textContent = 'Erro de conexão.';
+    errEl.style.display = 'block';
+  }
+}
+
+function doLogout() {
+  adminSenha = '';
+  document.getElementById('admin-dashboard').style.display = 'none';
+  document.getElementById('admin-login').style.display      = 'block';
+  document.getElementById('pass-input').value = '';
+}
+
+// ─── CARREGAR DADOS ADMIN ─────────────────────────────────────
+async function loadAdmin() {
+  try {
+    const res  = await fetch('/api/admin/respostas', { headers: { 'x-admin-senha': adminSenha } });
+    const rows = await res.json();
+    renderDashboard(rows);
+  } catch(e) {}
+}
+
+function renderDashboard(rows) {
+  const total    = rows.length;
+  const ipCount  = rows.filter(r => r.opcao === 'ip').length;
+  const intCount = rows.filter(r => r.opcao === 'interfone').length;
+
+  document.getElementById('st-total').textContent = total;
+  document.getElementById('st-ip').textContent    = ipCount;
+  document.getElementById('st-int').textContent   = intCount;
+
+  const now = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  document.getElementById('dash-subtitle').textContent = `${total} respostas · Atualizado às ${now}`;
+
+  const pct = n => total > 0 ? Math.round(n / total * 100) : 0;
+
+  // Barras – opção
+  document.getElementById('bars-opcao').innerHTML = [
+    { key:'ip', label:'Sistema IP', count: ipCount },
+    { key:'interfone', label:'Interfone tradicional', count: intCount }
+  ].map(o => bar(o.label, o.count, pct(o.count), BAR_COLORS[o.key])).join('');
+
+  // Barras – frequência
+  document.getElementById('bars-freq').innerHTML = FREQ_KEYS.map(k => {
+    const n = rows.filter(r => r.frequencia === k).length;
+    return bar(FREQ_LABEL[k], n, pct(n), BAR_COLORS[k]);
+  }).join('');
+
+  // Tabela
+  const tbody = document.getElementById('tbody');
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state">Nenhuma resposta ainda. Compartilhe o link com os moradores!</div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td><strong>${r.apartamento}</strong></td>
+      <td>${r.nome}</td>
+      <td><span class="pill ${r.opcao==='ip'?'pill-ip':'pill-int'}">${OPCAO_LABEL[r.opcao]||r.opcao}</span></td>
+      <td style="color:var(--text-muted)">${FREQ_LABEL[r.frequencia]||r.frequencia}</td>
+      <td style="color:var(--text-muted);font-size:12px;white-space:nowrap">${r.criado_em}</td>
+      <td>
+        <button class="btn-icon" onclick="deleteRow(${r.id})" title="Remover">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6M9 6V4h6v2"/></svg>
+        </button>
+      </td>
+    </tr>`).join('');
+}
+
+function bar(label, count, pct, color) {
+  return `<div class="bar-item">
+    <div class="bar-meta">
+      <span class="bar-name">${label}</span>
+      <span class="bar-count">${count} voto${count!==1?'s':''} · ${pct}%</span>
+    </div>
+    <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color}"></div></div>
+  </div>`;
+}
+
+async function deleteRow(id) {
+  if (!confirm('Remover esta resposta?')) return;
+  await fetch('/api/admin/respostas/'+id, { method:'DELETE', headers:{'x-admin-senha':adminSenha} });
+  loadAdmin();
+}
+
+async function clearAll() {
+  if (!confirm('Apagar TODAS as respostas? Essa ação não pode ser desfeita.')) return;
+  await fetch('/api/admin/respostas', { method:'DELETE', headers:{'x-admin-senha':adminSenha} });
+  loadAdmin();
+}
+
+// ─── EXPORTAR CSV ─────────────────────────────────────────────
+async function exportCSV() {
+  const res  = await fetch('/api/admin/respostas', { headers:{'x-admin-senha':adminSenha} });
+  const rows = await res.json();
+  if (!rows.length) { alert('Nenhuma resposta para exportar.'); return; }
+
+  const header = ['Apartamento','Nome','Opção Preferida','Frequência de Uso','Data/Hora'];
+  const lines  = rows.map(r => [
+    r.apartamento, r.nome,
+    r.opcao==='ip'?'Sistema IP':'Interfone Tradicional',
+    FREQ_LABEL[r.frequencia]||r.frequencia,
+    r.criado_em
+  ].map(v => `"${String(v).replace(/"/g,'""')}"`).join(','));
+
+  const csv  = [header.join(','), ...lines].join('\n');
+  const blob = new Blob(['\uFEFF'+csv], { type:'text/csv;charset=utf-8;' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = 'enquete-telefonia.csv'; a.click();
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
